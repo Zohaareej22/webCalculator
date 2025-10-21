@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern Web Calculator</title>
+  <style>
+    :root {
+      --bg: #f3f5fc;
+      --calc-bg: #ffffff;
+      --display-bg: #3b82f6;
+      --text: #1f2937;
+      --shadow: rgba(0, 0, 0, 0.1);
+      --btn-bg: #e5e7eb;
+      --btn-hover: #d1d5db;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: "Inter", sans-serif;
+    }
+
+    .calculator {
+      background: var(--calc-bg);
+      width: 320px;
+      border-radius: 25px;
+      padding: 20px;
+      box-shadow: 0 10px 25px var(--shadow);
+      position: relative;
+    }
+
+    /* Navigation menu */
+    .nav {
+      display: flex;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .menu {
+      cursor: pointer;
+      font-size: 24px;
+      user-select: none;
+      color: #9ca3af;
+    }
+
+    .submenu {
+      position: absolute;
+      top: 30px;
+      right: 0;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: none;
+      z-index: 10;
+    }
+
+    .submenu li {
+      padding: 10px 15px;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    .submenu li:hover {
+      background: #f3f4f6;
+    }
+
+    /* Display */
+    #display {
+      width: 100%;
+      height: 60px;
+      font-size: 1.8rem;
+      font-weight: 600;
+      text-align: right;
+      color: #fff;
+      background: var(--display-bg);
+      border: none;
+      border-radius: 15px;
+      padding: 15px;
+      margin-top: 10px;
+      margin-bottom: 20px;
+      outline: none;
+    }
+
+    /* Buttons */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      padding: 18px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      border: none;
+      border-radius: 50%;
+      background: var(--btn-bg);
+      box-shadow: 0 3px 6px var(--shadow);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background: var(--btn-hover);
+      transform: scale(1.05);
+    }
+
+    /* Colored buttons */
+    .op { background: #facc15; } /* yellow × ÷ */
+    .op2 { background: #60a5fa; } /* blue ÷ */
+    .op3 { background: #f87171; } /* red - */
+    .op4 { background: #34d399; } /* green + */
+    .dark { background: #111827; color: #fff; }
+
+    .op:hover, .op2:hover, .op3:hover, .op4:hover, .dark:hover {
+      filter: brightness(1.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="nav">
+      <div class="menu" id="menuBtn">⋯</div>
+      <ul class="submenu" id="submenu">
+        <li onclick="setMode('basic')">Basic Mode</li>
+        <li onclick="setMode('scientific')">Scientific Mode</li>
+        <li onclick="setMode('unit')">Unit Conversion</li>
+        <li onclick="setMode('currency')">Currency Conversion</li>
+      </ul>
+    </div>
+
+    <input type="text" id="display" readonly value="0" />
+    <div class="buttons" id="buttons"></div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const buttonsDiv = document.getElementById("buttons");
+    const menuBtn = document.getElementById("menuBtn");
+    const submenu = document.getElementById("submenu");
+
+    let currentMode = "basic";
+    let currentInput = "";
+
+    // Toggle menu
+    menuBtn.addEventListener("click", () => {
+      submenu.style.display = submenu.style.display === "block" ? "none" : "block";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!menuBtn.contains(e.target)) submenu.style.display = "none";
+    });
+
+    function setMode(mode) {
+      currentMode = mode;
+      submenu.style.display = "none";
+      renderButtons();
+      display.value = "0";
+      currentInput = "";
+    }
+
+    function renderButtons() {
+      let btns = [];
+
+      if (currentMode === "basic") {
+        btns = [
+          "%","√","CE","C",
+          "7","8","9","-",
+          "4","5","6","÷",
+          "1","2","3","×",
+          ".","0","=","+"
+        ];
+      } else if (currentMode === "scientific") {
+        btns = [
+          "sin","cos","tan","√",
+          "x²","^","π","/",
+          "7","8","9","*",
+          "4","5","6","-",
+          "1","2","3","+",
+          "0",".","=","C"
+        ];
+      } else if (currentMode === "unit") {
+        btns = ["cm→in","in→cm","kg→lb","lb→kg","C→F","F→C","C"];
+      } else if (currentMode === "currency") {
+        btns = ["USD→EUR","EUR→USD","USD→INR","INR→USD","C"];
+      }
+
+      buttonsDiv.innerHTML = "";
+      btns.forEach(b => {
+        const btn = document.createElement("button");
+        btn.textContent = b;
+
+        // Styling
+        if (["÷", "/", "%"].includes(b)) btn.classList.add("op2");
+        if (["×", "*"].includes(b)) btn.classList.add("op");
+        if (["-", "−"].includes(b)) btn.classList.add("op3");
+        if (["+"].includes(b)) btn.classList.add("op4");
+        if (["C", "CE"].includes(b)) btn.classList.add("dark");
+
+        btn.onclick = () => handleButton(b);
+        buttonsDiv.appendChild(btn);
+      });
+    }
+
+    renderButtons();
+
+    function handleButton(value) {
+      if (value === "C" || value === "CE") {
+        currentInput = "";
+        display.value = "0";
+        return;
+      }
+
+      if (value === "=") {
+        try {
+          const expr = currentInput.replace("÷", "/").replace("×", "*").replace("π", Math.PI);
+          currentInput = eval(expr);
+          display.value = currentInput;
+        } catch {
+          display.value = "Error";
+        }
+        return;
+      }
+
+      if (value === "√") {
+        currentInput = Math.sqrt(parseFloat(display.value) || 0);
+        display.value = currentInput;
+        return;
+      }
+
+      if (["sin","cos","tan"].includes(value)) {
+        const num = parseFloat(display.value) || 0;
+        currentInput = Math[value](num * Math.PI / 180);
+        display.value = currentInput;
+        return;
+      }
+
+      // Unit conversions
+      if (currentMode === "unit") {
+        const num = parseFloat(display.value) || 0;
+        switch (value) {
+          case "cm→in": display.value = (num / 2.54).toFixed(2); break;
+          case "in→cm": display.value = (num * 2.54).toFixed(2); break;
+          case "kg→lb": display.value = (num * 2.20462).toFixed(2); break;
+          case "lb→kg": display.value = (num / 2.20462).toFixed(2); break;
+          case "C→F": display.value = (num * 9/5 + 32).toFixed(2); break;
+          case "F→C": display.value = ((num - 32) * 5/9).toFixed(2); break;
+        }
+        return;
+      }
+
+      // Currency conversions
+      if (currentMode === "currency") {
+        const num = parseFloat(display.value) || 0;
+        switch (value) {
+          case "USD→EUR": display.value = (num * 0.9).toFixed(2); break;
+          case "EUR→USD": display.value = (num * 1.1).toFixed(2); break;
+          case "USD→INR": display.value = (num * 83).toFixed(2); break;
+          case "INR→USD": display.value = (num / 83).toFixed(2); break;
+        }
+        return;
+      }
+
+      currentInput += value;
+      display.value = currentInput;
+    }
+  </script>
+</body>
+</html>
